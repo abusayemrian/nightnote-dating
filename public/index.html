@@ -2,7 +2,7 @@
 <html lang="en" data-theme="notebook" data-mode="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>NightNote — Anonymous Dating • Zero Traces</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -245,12 +245,15 @@
     }
 
     .viewport-shell {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
       width: 100%;
       height: var(--vv-height, 100dvh);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
       overflow: hidden;
       background-color: var(--desk-bg);
       background-image: var(--ambient-glow);
@@ -259,7 +262,7 @@
 
     .phone-frame {
       width: 100%;
-      height: var(--vv-height, 100dvh);
+      height: 100%;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -285,6 +288,7 @@
       inset: 0;
       display: flex;
       flex-direction: column;
+      min-height: 0;
       opacity: 0;
       pointer-events: none;
       transform: translateY(10px);
@@ -316,19 +320,13 @@
       align-items: baseline;
       gap: 6px;
     }
+    /* Consistent Caveat hand-lettered font everywhere NightNote appears */
     .brand-name {
       font-family: var(--font-hand);
       font-size: 28px;
       font-weight: 700;
       line-height: 1;
       color: var(--text-primary);
-    }
-    [data-theme="spark"] .brand-name,
-    [data-theme="glass"] .brand-name {
-      font-family: var(--font-serif);
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.3px;
     }
 
     .online-pill {
@@ -1075,7 +1073,7 @@
       display: flex;
       align-items: flex-end;
       gap: 8px;
-      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+      padding: 8px 10px calc(10px + var(--kb-inset, env(safe-area-inset-bottom, 0px)));
       background: var(--composer-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -1361,7 +1359,7 @@
     .toast {
       position: absolute;
       left: 50%;
-      bottom: calc(74px + env(safe-area-inset-bottom));
+      bottom: calc(74px + var(--kb-inset, env(safe-area-inset-bottom, 0px)));
       transform: translateX(-50%) translateY(12px);
       background: var(--surface-elevated);
       color: var(--text-primary);
@@ -1645,7 +1643,7 @@
       <!-- Vibe Card Modal -->
       <div class="modal" id="vibeModal">
         <div class="vibe-preview">
-          <div class="brand-name" style="font-size:26px;">NightNote</div>
+          <div class="brand-name" style="font-size:28px;">NightNote</div>
           <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Anonymous Dating • Zero Traces</div>
           <div class="vibe-stats">
             <div class="vibe-stat"><strong id="vibeDuration">00m 00s</strong><span>Connected</span></div>
@@ -1674,36 +1672,72 @@
       // Set this only if you host frontend (e.g. Vercel) separately from backend (e.g. Render)
       const BACKEND_URL = '';
 
-      // VisualViewport sync for mobile keyboard (prevents header/chat scrolling off-screen)
+      // VisualViewport sync for mobile keyboard (keeps composer cleanly above keyboard)
       (function () {
         const vv = window.visualViewport;
-        const shell = document.getElementById('viewportShell');
-        const app = document.getElementById('app');
+        const shell = document.querySelector('.viewport-shell');
         const messagesArea = document.getElementById('messagesArea');
+        const msgInput = document.getElementById('msgInput');
+        let lastWidth = window.innerWidth;
+        let maxHeight = vv ? vv.height : window.innerHeight;
+        let timers = [];
 
         function syncViewport() {
-          const h = vv ? Math.round(vv.height) : window.innerHeight;
+          const w = window.innerWidth;
+          if (Math.abs(w - lastWidth) > 80) {
+            lastWidth = w;
+            maxHeight = vv ? vv.height : window.innerHeight;
+          }
+
+          const vvH = vv ? Math.round(vv.height) : window.innerHeight;
+          const h = (!vv || Math.abs((vv.scale || 1) - 1) < 0.02)
+            ? Math.min(vvH, window.innerHeight)
+            : vvH;
           const top = vv ? Math.round(vv.offsetTop) : 0;
+
+          if (h > maxHeight) maxHeight = h;
+          const kbLikelyOpen = (maxHeight - h) > 120;
+
           document.documentElement.style.setProperty('--vv-height', h + 'px');
+          if (kbLikelyOpen) {
+            document.documentElement.style.setProperty('--kb-inset', '4px');
+          } else {
+            document.documentElement.style.removeProperty('--kb-inset');
+          }
+
           if (shell) {
             shell.style.height = h + 'px';
-            shell.style.transform = top ? `translateY(${top}px)` : '';
+            shell.style.top = top + 'px';
+            shell.style.transform = 'none';
           }
-          if (app && window.innerWidth < 520) {
-            app.style.height = h + 'px';
-          }
-          window.scrollTo(0, 0);
-          if (messagesArea && document.activeElement === document.getElementById('msgInput')) {
-            messagesArea.scrollTop = messagesArea.scrollHeight;
+
+          if (kbLikelyOpen && messagesArea && document.activeElement === msgInput) {
+            requestAnimationFrame(() => {
+              messagesArea.scrollTop = messagesArea.scrollHeight;
+            });
           }
         }
 
-        syncViewport();
+        function scheduleSync() {
+          syncViewport();
+          timers.forEach(clearTimeout);
+          timers = [
+            setTimeout(syncViewport, 120),
+            setTimeout(syncViewport, 300),
+            setTimeout(syncViewport, 500)
+          ];
+        }
+
+        scheduleSync();
         if (vv) {
-          vv.addEventListener('resize', syncViewport);
+          vv.addEventListener('resize', scheduleSync);
           vv.addEventListener('scroll', syncViewport);
         }
-        window.addEventListener('resize', syncViewport);
+        window.addEventListener('resize', scheduleSync);
+        if (msgInput) {
+          msgInput.addEventListener('focus', scheduleSync);
+          msgInput.addEventListener('blur', scheduleSync);
+        }
       })();
 
       const PREF_KEY = 'nightnote_prefs_v3';
@@ -2505,14 +2539,6 @@
         clearTimeout(state.typingTimeout);
         state.typingTimeout = setTimeout(() => sendTyping(false), 1800);
       });
-      $('msgInput').addEventListener('focus', () => {
-        setTimeout(scrollToBottom, 180);
-      });
-      $('msgInput').addEventListener('blur', () => {
-        if (window.visualViewport) {
-          window.visualViewport.dispatchEvent(new Event('resize'));
-        }
-      });
       $('cancelReplyBtn').addEventListener('click', clearReply);
 
       // Reactions
@@ -2682,7 +2708,7 @@
 
           ctx.fillStyle = text;
           ctx.textAlign = 'center';
-          ctx.font = 'bold 64px Georgia, serif';
+          ctx.font = '700 84px "Caveat", "Lora", Georgia, cursive';
           ctx.fillText('NightNote', 360, 175);
           ctx.fillStyle = muted;
           ctx.font = '24px sans-serif';
@@ -2728,6 +2754,7 @@
       // Boot
       try { applyPrefs(); } catch (_) {}
       try { updateCTAState(); } catch (_) {}
+      try { if (document.fonts && document.fonts.load) document.fonts.load('700 84px "Caveat"'); } catch (_) {}
     })();
   </script>
 </body>
