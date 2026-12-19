@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: nightnote-dating
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PASSWORD
+        value: "38000"
+      - key: STATS_TZ_OFFSET_HOURS
+        value: "6"

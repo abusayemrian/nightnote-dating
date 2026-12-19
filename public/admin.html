@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="bn" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NightNote — পার্সোনাল স্ট্যাট প্যানেল</title>
+  <style>
+    :root {
+      --font-sans: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+    }
+
+    [data-mode="dark"] {
+      --bg: #12100f;
+      --app-bg: #181614;
+      --card: #221f1c;
+      --card-elev: #2a2622;
+      --border: rgba(242, 235, 225, 0.11);
+      --text: #f2ebe1;
+      --text-sec: #b5a99a;
+      --muted: #84786b;
+      --accent: #d97a7e;
+      --accent-strong: #c86468;
+      --accent-soft: rgba(217, 122, 126, 0.16);
+      --accent-text: #fff7f4;
+      --online: #57c478;
+      --warn: #e09f3e;
+      --danger: #e26d5c;
+      --rule: rgba(240, 230, 210, 0.045);
+      --pattern: repeating-linear-gradient(0deg, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+    }
+
+    [data-mode="light"] {
+      --bg: #ede5d8;
+      --app-bg: #fbf7ee;
+      --card: #fffdf8;
+      --card-elev: #ffffff;
+      --border: rgba(74, 53, 42, 0.13);
+      --text: #2b1f1b;
+      --text-sec: #68564d;
+      --muted: #938075;
+      --accent: #c95f63;
+      --accent-strong: #b44d52;
+      --accent-soft: rgba(201, 95, 99, 0.12);
+      --accent-text: #ffffff;
+      --online: #2b9e53;
+      --warn: #d4820b;
+      --danger: #d1495b;
+      --rule: rgba(102, 162, 214, 0.13);
+      --pattern: repeating-linear-gradient(0deg, transparent 0, transparent 27px, var(--rule) 27px, var(--rule) 28px);
+      --shadow: 0 12px 32px rgba(74, 53, 42, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--app-bg);
+      background-image: var(--pattern);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    .login-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .login-sub {
+      margin: 6px 0 20px;
+      font-size: 13px;
+      color: var(--text-sec);
+      line-height: 1.45;
+    }
+
+    .pw-group {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .pw-input {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--app-bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      outline: none;
+    }
+    .pw-input:focus { border-color: var(--accent); }
+
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-sec);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pw-toggle:hover { background: var(--accent-soft); color: var(--text); }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 13px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+    .primary-btn:hover { background: var(--accent-strong); }
+    .primary-btn:active { transform: scale(0.98); }
+    .primary-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .err-msg {
+      min-height: 20px;
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .file-warn {
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(226, 109, 92, 0.15);
+      border: 1px solid rgba(226, 109, 92, 0.35);
+      color: var(--danger);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .top-sub {
+      font-size: 11.5px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--online);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(87, 196, 120, 0.55); }
+      70% { box-shadow: 0 0 0 6px rgba(87, 196, 120, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(87, 196, 120, 0); }
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--app-bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost.danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 20px 2px 10px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+    .section-note {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .grid-live {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .grid-live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 15px;
+    }
+    .stat-card.accent {
+      border-color: rgba(87, 196, 120, 0.45);
+      background: linear-gradient(180deg, rgba(87, 196, 120, 0.11), var(--card));
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+    .stat-val {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-val.online-color { color: var(--online); }
+    .stat-val.accent-color { color: var(--accent); }
+    .stat-val.warn-color { color: var(--warn); }
+    .stat-val.danger-color { color: var(--danger); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--app-bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .chart-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-sec);
+      margin: 10px 0 8px;
+      min-height: 18px;
+    }
+    .bars-wrap {
+      height: 180px;
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 4px;
+      align-items: end;
+      padding: 8px 2px 2px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      cursor: pointer;
+    }
+    .bar-fill {
+      width: 100%;
+      min-height: 3px;
+      border-radius: 5px 5px 2px 2px;
+      background: var(--accent);
+      opacity: 0.78;
+      transition: height 0.25s ease, opacity 0.15s ease;
+    }
+    .bar-col:hover .bar-fill,
+    .bar-col.selected .bar-fill {
+      opacity: 1;
+      background: var(--online);
+    }
+    .bars-axis {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .reason-row {
+      margin-bottom: 13px;
+    }
+    .reason-row:last-child { margin-bottom: 0; }
+    .reason-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+    }
+    .reason-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--app-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .reason-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--danger);
+      transition: width 0.3s ease;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--card-elev);
+      font-size: 11.5px;
+      color: var(--text-sec);
+      font-weight: 700;
+      z-index: 2;
+    }
+    tr:hover td { background: var(--accent-soft); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .meta-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--app-bg);
+      border: 1px solid var(--border);
+    }
+    .meta-box span { display: block; font-size: 11px; color: var(--muted); }
+    .meta-box strong { display: block; font-size: 14px; margin-top: 3px; }
+
+    .privacy-note {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sec);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <div class="brand">NightNote</div>
+      <div class="login-sub">পার্সোনাল স্ট্যাট প্যানেল — শুধু মালিকের জন্য</div>
+
+      <div class="file-warn hidden" id="fileWarn">
+        এই ফাইলটি সরাসরি ওপেন করলে কাজ করবে না। <strong>npm start</strong> চালিয়ে ব্রাউজারে <strong>http://localhost:3000/admin</strong> খোলো।
+      </div>
+
+      <form id="loginForm">
+        <div class="pw-group">
+          <input class="pw-input" id="pwInput" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড দাও" autocomplete="current-password" required />
+          <button class="pw-toggle" id="pwToggle" type="button" aria-label="পাসওয়ার্ড দেখাও বা লুকাও">👁</button>
+        </div>
+        <button class="primary-btn" id="loginBtn" type="submit">লগইন করো →</button>
+        <div class="err-msg" id="loginErr"></div>
+      </form>
+
+      <a class="back-link" href="/">← মূল চ্যাট পেজে ফিরে যাও</a>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="shell hidden" id="dashView">
+    <header class="topbar">
+      <div class="top-left">
+        <div>
+          <div class="top-title">NightNote স্ট্যাট প্যানেল</div>
+          <div class="top-sub" id="lastUpdated">আপডেট হচ্ছে...</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="live-badge">
+          <span class="dot"></span>
+          <span>লাইভ • <span id="badgeOnline">0</span> জন</span>
+        </div>
+        <button class="btn-ghost" id="refreshBtn" type="button">রিফ্রেশ</button>
+        <button class="btn-ghost" id="modeBtn" type="button">লাইট মোড</button>
+        <button class="btn-ghost danger" id="logoutBtn" type="button">লগআউট</button>
+      </div>
+    </header>
+
+    <!-- LIVE -->
+    <div class="section-head">
+      <h2 class="section-title">লাইভ অবস্থা (এই মুহূর্তে)</h2>
+      <span class="section-note" id="tzNote">বাংলাদেশ সময় (UTC+6)</span>
+    </div>
+    <div class="grid-live">
+      <div class="stat-card accent">
+        <div class="stat-label">এখন অনলাইন</div>
+        <div class="stat-val online-color" id="liveOnline">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">চলমান চ্যাট রুম</div>
+        <div class="stat-val accent-color" id="liveChats">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">অপেক্ষায় Male (M)</div>
+        <div class="stat-val" id="liveWaitM">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">অপেক্ষায় Female (F)</div>
+        <div class="stat-val" id="liveWaitF">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">সক্রিয় কুলডাউন / ব্যান</div>
+        <div class="stat-val danger-color" id="liveBans">0</div>
+      </div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="section-head">
+      <h2 class="section-title">আজকের হিসাব</h2>
+      <span class="section-note" id="todayDate">—</span>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card">
+        <div class="stat-label">আজকের ভিজিট</div>
+        <div class="stat-val" id="todayVisits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ইউনিক ভিজিটর</div>
+        <div class="stat-val" id="todayUnique">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">আজকের ম্যাচ</div>
+        <div class="stat-val accent-color" id="todayMatches">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">আজকের মেসেজ</div>
+        <div class="stat-val" id="todayMsgs">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Spark আনলক</div>
+        <div class="stat-val warn-color" id="todaySparks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">আজকের পিক অনলাইন</div>
+        <div class="stat-val online-color" id="todayPeak">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">আজকের রিপোর্ট</div>
+        <div class="stat-val danger-color" id="todayReports">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">আজকের ব্যান</div>
+        <div class="stat-val danger-color" id="todayBans">0</div>
+      </div>
+    </div>
+
+    <!-- TOTALS -->
+    <div class="section-head">
+      <h2 class="section-title">সর্বমোট হিসাব</h2>
+      <span class="section-note">শুরু থেকে এ পর্যন্ত</span>
+    </div>
+    <div class="grid-4">
+      <div class="stat-card">
+        <div class="stat-label">মোট ভিজিট</div>
+        <div class="stat-val" id="totVisits">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট ম্যাচ</div>
+        <div class="stat-val accent-color" id="totMatches">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট মেসেজ</div>
+        <div class="stat-val" id="totMsgs">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট Spark আনলক</div>
+        <div class="stat-val warn-color" id="totSparks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">সর্বকালের পিক অনলাইন</div>
+        <div class="stat-val online-color" id="totPeak">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">গড় চ্যাট সময়</div>
+        <div class="stat-val" id="totAvgChat">0m 0s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট রিপোর্ট</div>
+        <div class="stat-val danger-color" id="totReports">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">মোট ব্যান</div>
+        <div class="stat-val danger-color" id="totBans">0</div>
+      </div>
+    </div>
+
+    <!-- HOURLY CHART + REPORT REASONS -->
+    <div class="two-col">
+      <div class="panel">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <h3 class="section-title">শেষ ২৪ ঘণ্টার গ্রাফ</h3>
+          <div class="tabs" id="metricTabs">
+            <button class="tab-btn active" data-metric="messages" type="button">মেসেজ</button>
+            <button class="tab-btn" data-metric="visits" type="button">ভিজিট</button>
+            <button class="tab-btn" data-metric="matches" type="button">ম্যাচ</button>
+            <button class="tab-btn" data-metric="peakOnline" type="button">পিক</button>
+          </div>
+        </div>
+        <div class="chart-meta">
+          <span id="chartTooltip">বার-এ ক্লিক বা মাউস রাখলে ওই ঘণ্টার হিসাব দেখাবে</span>
+          <span id="chartMax">সর্বোচ্চ: 0</span>
+        </div>
+        <div class="bars-wrap" id="hourlyBars"></div>
+        <div class="bars-axis" id="hourlyAxis">
+          <span>-</span><span>-</span><span>-</span><span>এখন</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title" style="margin-bottom:14px;">রিপোর্টের কারণভিত্তিক হিসাব</h3>
+        <div id="reportBars"></div>
+      </div>
+    </div>
+
+    <!-- DAILY TABLE -->
+    <div class="section-head">
+      <h2 class="section-title">গত ৩০ দিনের হিসাব</h2>
+      <span class="section-note">সাম্প্রতিক তারিখ সবার উপরে</span>
+    </div>
+    <div class="panel" style="padding:0; overflow:hidden;">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>ভিজিট</th>
+              <th>ইউনিক</th>
+              <th>ম্যাচ</th>
+              <th>মেসেজ</th>
+              <th>Spark</th>
+              <th>রিপোর্ট</th>
+              <th>ব্যান</th>
+              <th>পিক</th>
+            </tr>
+          </thead>
+          <tbody id="dailyTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SERVER & PRIVACY -->
+    <div class="section-head">
+      <h2 class="section-title">সার্ভার ও প্রাইভেসি তথ্য</h2>
+    </div>
+    <div class="panel">
+      <div class="meta-grid">
+        <div class="meta-box">
+          <span>সার্ভার আপটাইম</span>
+          <strong id="srvUptime">-</strong>
+        </div>
+        <div class="meta-box">
+          <span>RAM ব্যবহার</span>
+          <strong id="srvMem">-</strong>
+        </div>
+        <div class="meta-box">
+          <span>স্টোরেজ ইঞ্জিন</span>
+          <strong id="srvEngine">-</strong>
+        </div>
+        <div class="meta-box">
+          <span>Node ভার্সন</span>
+          <strong id="srvNode">-</strong>
+        </div>
+      </div>
+      <div class="privacy-note">
+        <strong>জিরো-স্টোরেজ সক্রিয়:</strong> কোনো চ্যাট মেসেজ, Spark হ্যান্ডেল বা আসল IP ঠিকানা কোথাও সংরক্ষণ করা হয় না—শুধু মোট সংখ্যাগুলো হিসাব করা হয়।
+        <br />
+        <strong>টিপস:</strong> Render.com-এর ফ্রি প্ল্যানে স্থায়ী ডিস্ক থাকে না; তাই সার্ভার রিস্টার্ট বা স্লিপ করলে JSON ফাইলের পুরনো হিসাব নতুন করে শুরু হতে পারে। আর পাবলিক লাইভ সাইটে চাইলে Render-এর Environment Variables থেকে <code>ADMIN_PASSWORD</code> বদলে নিতে পারবে।
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MODE_KEY = 'nightnote_admin_mode';
+      const TOKEN_KEY = 'nightnote_admin_token';
+
+      const $ = (id) => document.getElementById(id);
+      const html = document.documentElement;
+
+      let activeMetric = 'messages';
+      let lastData = null;
+      let pollTimer = null;
+      let selectedBarIdx = -1;
+
+      if (window.location.protocol === 'file:') {
+        $('fileWarn').classList.remove('hidden');
+      }
+
+      function applyMode(mode) {
+        html.setAttribute('data-mode', mode);
+        $('modeBtn').textContent = mode === 'dark' ? 'লাইট মোড' : 'ডার্ক মোড';
+        try { localStorage.setItem(MODE_KEY, mode); } catch (_) {}
+      }
+      try {
+        applyMode(localStorage.getItem(MODE_KEY) === 'light' ? 'light' : 'dark');
+      } catch (_) {
+        applyMode('dark');
+      }
+      $('modeBtn').addEventListener('click', () => {
+        applyMode(html.getAttribute('data-mode') === 'dark' ? 'light' : 'dark');
+      });
+
+      $('pwToggle').addEventListener('click', () => {
+        const inp = $('pwInput');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      function getToken() {
+        try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; }
+      }
+      function setToken(tok) {
+        try {
+          if (tok) sessionStorage.setItem(TOKEN_KEY, tok);
+          else sessionStorage.removeItem(TOKEN_KEY);
+        } catch (_) {}
+      }
+
+      function authHeaders(extra) {
+        const h = Object.assign({}, extra || {});
+        const tok = getToken();
+        if (tok) h['Authorization'] = 'Bearer ' + tok;
+        return h;
+      }
+
+      function fmtNum(n) {
+        return Number(n || 0).toLocaleString('en-US');
+      }
+
+      function fmtDuration(sec) {
+        sec = Math.max(0, Math.floor(Number(sec) || 0));
+        const d = Math.floor(sec / 86400);
+        const h = Math.floor((sec % 86400) / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (d > 0) return `${d}d ${h}h ${m}m`;
+        if (h > 0) return `${h}h ${m}m`;
+        return `${m}m ${s}s`;
+      }
+
+      function showLogin(errMsg) {
+        stopPolling();
+        $('dashView').classList.add('hidden');
+        $('loginView').classList.remove('hidden');
+        $('loginErr').textContent = errMsg || '';
+        setTimeout(() => $('pwInput').focus(), 50);
+      }
+
+      function showDash() {
+        $('loginView').classList.add('hidden');
+        $('dashView').classList.remove('hidden');
+        startPolling();
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      function startPolling() {
+        stopPolling();
+        pollTimer = setInterval(() => {
+          if (!document.hidden) fetchStats();
+        }, 5000);
+      }
+
+      function renderHourlyChart() {
+        const hourly = (lastData && lastData.analytics && lastData.analytics.hourly) || [];
+        const wrap = $('hourlyBars');
+        wrap.innerHTML = '';
+
+        let maxVal = 0;
+        for (let i = 0; i < hourly.length; i++) {
+          const v = Number(hourly[i][activeMetric] || 0);
+          if (v > maxVal) maxVal = v;
+        }
+
+        const labelMap = {
+          messages: 'মেসেজ',
+          visits: 'ভিজিট',
+          matches: 'ম্যাচ',
+          peakOnline: 'পিক অনলাইন'
+        };
+        $('chartMax').textContent = `সর্বোচ্চ: ${fmtNum(maxVal)}`;
+
+        if (hourly.length >= 4) {
+          const axis = $('hourlyAxis');
+          axis.innerHTML = '';
+          [0, 8, 16, hourly.length - 1].forEach((idx) => {
+            const sp = document.createElement('span');
+            sp.textContent = hourly[idx] ? hourly[idx].hour : '';
+            axis.appendChild(sp);
+          });
+        }
+
+        hourly.forEach((item, idx) => {
+          const val = Number(item[activeMetric] || 0);
+          const pct = maxVal > 0 ? Math.max(3, Math.round((val / maxVal) * 100)) : 3;
+
+          const col = document.createElement('div');
+          col.className = 'bar-col' + (idx === selectedBarIdx ? ' selected' : '');
+
+          const fill = document.createElement('div');
+          fill.className = 'bar-fill';
+          fill.style.height = val > 0 ? pct + '%' : '3px';
+          fill.style.opacity = val > 0 ? '' : '0.22';
+          col.appendChild(fill);
+
+          const showTip = () => {
+            selectedBarIdx = idx;
+            wrap.querySelectorAll('.bar-col').forEach((el, j) => {
+              el.classList.toggle('selected', j === idx);
+            });
+            $('chartTooltip').textContent = `${item.hour} — ${labelMap[activeMetric] || activeMetric}: ${fmtNum(val)}`;
+          };
+
+          col.addEventListener('mouseenter', showTip);
+          col.addEventListener('click', showTip);
+          wrap.appendChild(col);
+        });
+      }
+
+      function renderReportBars(reasons) {
+        const box = $('reportBars');
+        box.innerHTML = '';
+        const list = [
+          { key: 'Fake gender', label: 'Fake gender (ভুয়া জেন্ডার)' },
+          { key: 'Harassment / Spam', label: 'Harassment / Spam' },
+          { key: 'Creep / Inappropriate', label: 'Creep / Inappropriate' }
+        ];
+        const total = list.reduce((s, r) => s + (Number(reasons && reasons[r.key]) || 0), 0);
+
+        list.forEach((r) => {
+          const cnt = Number(reasons && reasons[r.key]) || 0;
+          const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+
+          const row = document.createElement('div');
+          row.className = 'reason-row';
+
+          const top = document.createElement('div');
+          top.className = 'reason-top';
+          const lbl = document.createElement('span');
+          lbl.textContent = r.label;
+          const val = document.createElement('strong');
+          val.textContent = `${fmtNum(cnt)} (${pct}%)`;
+          top.appendChild(lbl);
+          top.appendChild(val);
+
+          const track = document.createElement('div');
+          track.className = 'reason-track';
+          const fill = document.createElement('div');
+          fill.className = 'reason-fill';
+          fill.style.width = pct + '%';
+          track.appendChild(fill);
+
+          row.appendChild(top);
+          row.appendChild(track);
+          box.appendChild(row);
+        });
+
+        if (total === 0) {
+          const empty = document.createElement('div');
+          empty.style.marginTop = '12px';
+          empty.style.fontSize = '12px';
+          empty.style.color = 'var(--muted)';
+          empty.textContent = 'এখনো কোনো রিপোর্ট আসেনি।';
+          box.appendChild(empty);
+        }
+      }
+
+      function renderDailyTable(daily) {
+        const tbody = $('dailyTbody');
+        tbody.innerHTML = '';
+        const rows = Array.isArray(daily) ? daily.slice().reverse() : [];
+        rows.forEach((d) => {
+          const tr = document.createElement('tr');
+          const vals = [
+            d.day,
+            fmtNum(d.visits),
+            fmtNum(d.uniqueVisitors),
+            fmtNum(d.matches),
+            fmtNum(d.messages),
+            fmtNum(d.sparks),
+            fmtNum(d.reports),
+            fmtNum(d.bans),
+            fmtNum(d.peakOnline)
+          ];
+          vals.forEach((v) => {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderDashboard(data) {
+        lastData = data;
+        const live = data.live || {};
+        const an = data.analytics || {};
+        const today = an.today || {};
+        const tot = an.totals || {};
+        const srv = data.server || {};
+
+        $('badgeOnline').textContent = fmtNum(live.online);
+        $('liveOnline').textContent = fmtNum(live.online);
+        $('liveChats').textContent = fmtNum(live.activeChats);
+        $('liveWaitM').textContent = fmtNum(live.waitingMale);
+        $('liveWaitF').textContent = fmtNum(live.waitingFemale);
+        $('liveBans').textContent = fmtNum(live.activeCooldowns);
+
+        $('tzNote').textContent = `টাইমজোন: UTC+${an.tzOffsetHours ?? 6}`;
+        $('todayDate').textContent = an.todayKey || '—';
+
+        $('todayVisits').textContent = fmtNum(today.visits);
+        $('todayUnique').textContent = fmtNum(today.uniqueVisitors);
+        $('todayMatches').textContent = fmtNum(today.matches);
+        $('todayMsgs').textContent = fmtNum(today.messages);
+        $('todaySparks').textContent = fmtNum(today.sparks);
+        $('todayPeak').textContent = fmtNum(today.peakOnline);
+        $('todayReports').textContent = fmtNum(today.reports);
+        $('todayBans').textContent = fmtNum(today.bans);
+
+        $('totVisits').textContent = fmtNum(tot.totalVisits);
+        $('totMatches').textContent = fmtNum(tot.totalMatches);
+        $('totMsgs').textContent = fmtNum(tot.totalMessages);
+        $('totSparks').textContent = fmtNum(tot.totalSparks);
+        $('totPeak').textContent = fmtNum(tot.peakAllTime);
+        $('totAvgChat').textContent = fmtDuration(tot.avgChatSec);
+        $('totReports').textContent = fmtNum(tot.totalReports);
+        $('totBans').textContent = fmtNum(tot.totalBans);
+
+        $('srvUptime').textContent = fmtDuration(srv.uptimeSec);
+        $('srvMem').textContent = `${srv.rssMb || 0} MB (heap ${srv.heapUsedMb || 0} MB)`;
+        $('srvEngine').textContent = srv.storageEngine === 'json' ? 'JSON ফাইল (data/)' : 'RAM মেমোরি';
+        $('srvNode').textContent = srv.nodeVersion || '-';
+
+        renderHourlyChart();
+        renderReportBars(an.reportReasons || {});
+        renderDailyTable(an.daily || []);
+
+        const t = new Date(data.generatedAt || Date.now());
+        $('lastUpdated').textContent = `শেষ আপডেট: ${t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} • ৫ সেকেন্ড পরপর অটো-রিফ্রেশ`;
+      }
+
+      async function fetchStats(initialCheck) {
+        try {
+          const res = await fetch('/api/admin/stats', {
+            headers: authHeaders(),
+            credentials: 'same-origin'
+          });
+          if (res.status === 401) {
+            setToken('');
+            showLogin(initialCheck ? '' : 'সেশন শেষ হয়ে গেছে, আবার লগইন করো।');
+            return false;
+          }
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data && data.ok) {
+            renderDashboard(data);
+            return true;
+          }
+        } catch (_) {
+          if (!initialCheck) {
+            $('lastUpdated').textContent = 'সার্ভারের সাথে সংযোগ পাওয়া যাচ্ছে না...';
+          }
+        }
+        return false;
+      }
+
+      document.querySelectorAll('#metricTabs .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#metricTabs .tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeMetric = btn.dataset.metric;
+          selectedBarIdx = -1;
+          renderHourlyChart();
+        });
+      });
+
+      $('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = $('pwInput').value;
+        $('loginErr').textContent = '';
+        $('loginBtn').disabled = true;
+
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ password: pw })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            $('loginErr').textContent = data.error || 'ভুল পাসওয়ার্ড।';
+            return;
+          }
+          if (data.token) setToken(data.token);
+          $('pwInput').value = '';
+          const loaded = await fetchStats(false);
+          if (loaded) showDash();
+        } catch (_) {
+          $('loginErr').textContent = 'সার্ভারের সাথে সংযোগ করা যায়নি।';
+        } finally {
+          $('loginBtn').disabled = false;
+        }
+      });
+
+      $('refreshBtn').addEventListener('click', () => fetchStats(false));
+
+      $('logoutBtn').addEventListener('click', async () => {
+        try {
+          await fetch('/api/admin/logout', {
+            method: 'POST',
+            headers: authHeaders(),
+            credentials: 'same-origin'
+          });
+        } catch (_) {}
+        setToken('');
+        showLogin('');
+      });
+
+      fetchStats(true).then((ok) => {
+        if (ok) showDash();
+        else showLogin('');
+      });
+    })();
+  </script>
+</body>
+</html>
