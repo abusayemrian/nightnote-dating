@@ -240,16 +240,18 @@
       background-color: var(--desk-bg);
       color: var(--text-primary);
       overflow: hidden;
+      overscroll-behavior: none;
       transition: var(--transition-theme);
     }
 
     .viewport-shell {
       width: 100%;
-      height: 100dvh;
+      height: var(--vv-height, 100dvh);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
+      overflow: hidden;
       background-color: var(--desk-bg);
       background-image: var(--ambient-glow);
       transition: var(--transition-theme);
@@ -257,7 +259,7 @@
 
     .phone-frame {
       width: 100%;
-      height: 100dvh;
+      height: var(--vv-height, 100dvh);
       position: relative;
       overflow: hidden;
       display: flex;
@@ -742,7 +744,8 @@
     }
 
     .messages-area {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       padding: 16px 14px 18px;
@@ -750,6 +753,7 @@
       flex-direction: column;
       gap: 10px;
       scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
     .messages-area::-webkit-scrollbar { width: 4px; }
     .messages-area::-webkit-scrollbar-thumb {
@@ -1006,6 +1010,7 @@
       border-top: 1px solid var(--border);
       font-size: 11px;
       color: var(--text-muted);
+      flex-shrink: 0;
     }
     .spark-pill {
       display: inline-flex;
@@ -1043,6 +1048,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       font-size: 12px;
+      flex-shrink: 0;
     }
     .reply-preview.show { display: flex; }
     .reply-preview-text {
@@ -1394,7 +1400,7 @@
   </style>
 </head>
 <body>
-  <div class="viewport-shell">
+  <div class="viewport-shell" id="viewportShell">
     <div class="phone-frame" id="app">
 
       <!-- ==================================================================
@@ -1429,7 +1435,7 @@
           <div class="taped-note tilt-left">
             <div class="rules-title">📜 Community Rules</div>
             <ul class="rules-list">
-              <li><span class="rule-dot"></span><span>Be respectful, kind &amp; genuine with your match.</span></li>
+              <li><span class="rule-dot"></span><span>Be respectful, kind & genuine with your match.</span></li>
               <li><span class="rule-dot"></span><span>Zero message storage — chats vanish on skip or exit.</span></li>
               <li><span class="rule-dot"></span><span>Don't share private info early — others can still screenshot.</span></li>
               <li><span class="rule-dot"></span><span>Fake gender selection triggers an auto-cooldown.</span></li>
@@ -1632,7 +1638,7 @@
         </div>
         <div style="display:flex; gap:8px;">
           <button class="ghost-btn" id="cancelReportBtn" type="button" style="flex:1;">Cancel</button>
-          <button class="primary-btn" id="submitReportBtn" type="button" style="flex:1.4; background:var(--danger); box-shadow:none;">Report &amp; Skip</button>
+          <button class="primary-btn" id="submitReportBtn" type="button" style="flex:1.4; background:var(--danger); box-shadow:none;">Report & Skip</button>
         </div>
       </div>
 
@@ -1667,6 +1673,38 @@
 
       // Set this only if you host frontend (e.g. Vercel) separately from backend (e.g. Render)
       const BACKEND_URL = '';
+
+      // VisualViewport sync for mobile keyboard (prevents header/chat scrolling off-screen)
+      (function () {
+        const vv = window.visualViewport;
+        const shell = document.getElementById('viewportShell');
+        const app = document.getElementById('app');
+        const messagesArea = document.getElementById('messagesArea');
+
+        function syncViewport() {
+          const h = vv ? Math.round(vv.height) : window.innerHeight;
+          const top = vv ? Math.round(vv.offsetTop) : 0;
+          document.documentElement.style.setProperty('--vv-height', h + 'px');
+          if (shell) {
+            shell.style.height = h + 'px';
+            shell.style.transform = top ? `translateY(${top}px)` : '';
+          }
+          if (app && window.innerWidth < 520) {
+            app.style.height = h + 'px';
+          }
+          window.scrollTo(0, 0);
+          if (messagesArea && document.activeElement === document.getElementById('msgInput')) {
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+          }
+        }
+
+        syncViewport();
+        if (vv) {
+          vv.addEventListener('resize', syncViewport);
+          vv.addEventListener('scroll', syncViewport);
+        }
+        window.addEventListener('resize', syncViewport);
+      })();
 
       const PREF_KEY = 'nightnote_prefs_v3';
       let prefs = { theme: 'notebook', mode: 'dark', sound: true };
@@ -2466,6 +2504,14 @@
         sendTyping(e.target.value.length > 0);
         clearTimeout(state.typingTimeout);
         state.typingTimeout = setTimeout(() => sendTyping(false), 1800);
+      });
+      $('msgInput').addEventListener('focus', () => {
+        setTimeout(scrollToBottom, 180);
+      });
+      $('msgInput').addEventListener('blur', () => {
+        if (window.visualViewport) {
+          window.visualViewport.dispatchEvent(new Event('resize'));
+        }
       });
       $('cancelReplyBtn').addEventListener('click', clearReply);
 
